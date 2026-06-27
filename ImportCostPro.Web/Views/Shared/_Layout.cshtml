@@ -1,0 +1,159 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - ImportCost Pro</title>
+
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <link rel="icon" type="image/x-icon" href="~/favicon.svg" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    @await RenderSectionAsync("Styles", required: false)
+</head>
+
+<body class="d-flex flex-column vh-100 bg-light">
+
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark shadow-sm flex-shrink-0">
+        <div class="container-fluid px-4">
+            <a asp-controller="Home" asp-action="Index" class="navbar-brand d-flex align-items-center">
+                <span class="fw-bold"><i class="bi bi-box-seam me-2"></i>ImportCost Pro</span>
+            </a>
+            
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarPrincipal" aria-controls="navbarPrincipal" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <div class="collapse navbar-collapse" id="navbarPrincipal">
+                <ul class="navbar-nav ms-auto mb-2 mb-lg-0">
+                    
+                    <li class="nav-item">
+                        <a asp-controller="Home" asp-action="Index"
+                           class="nav-link @(ViewContext.RouteData.Values["Controller"]?.ToString() == "Home" ? "active fw-bold" : "")">
+                            <i class="bi bi-house-door me-1"></i> Home
+                        </a>
+                    </li>
+
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            Catálogos Base
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end shadow-sm border-0">
+                            <li>
+                                <a asp-controller="Countries" asp-action="Index" class="dropdown-item @(ViewContext.RouteData.Values["Controller"]?.ToString() == "Countries" ? "active" : "")">
+                                    <i class="bi bi-globe-americas me-2 text-muted"></i> Países
+                                </a>
+                            </li>
+                            <li>
+                                <a asp-controller="Currencies" asp-action="Index" class="dropdown-item @(ViewContext.RouteData.Values["Controller"]?.ToString() == "Currencies" ? "active" : "")">
+                                    <i class="bi bi-currency-exchange me-2 text-muted"></i> Monedas
+                                </a>
+                            </li>
+                            <li>
+                                <a asp-controller="TariffCategories" asp-action="Index" class="dropdown-item @(ViewContext.RouteData.Values["Controller"]?.ToString() == "TariffCategories" ? "active" : "")">
+                                    <i class="bi bi-tags me-2 text-muted"></i> Categorías arancelarias
+                                </a>
+                            </li>
+                            <li>
+                                <a asp-controller="ExchangeRates" asp-action="Index" class="dropdown-item @(ViewContext.RouteData.Values["Controller"]?.ToString() == "ExchangeRates" ? "active" : "")">
+                                    <i class="bi bi-graph-up me-2 text-muted"></i> Tasas de cambio
+                                </a>
+                            </li>
+                            <li>
+                                <a asp-controller="TaxConfigurations" asp-action="Index" class="dropdown-item @(ViewContext.RouteData.Values["Controller"]?.ToString() == "TaxConfigurations" ? "active" : "")">
+                                    <i class="bi bi-percent me-2 text-muted"></i> Config. de impuestos
+                                </a>
+                            </li>
+                        </ul>
+                    </li>
+
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            Socios Comerciales
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end shadow-sm border-0">
+                            <li>
+                                <a asp-controller="Importers" asp-action="Index" class="dropdown-item @(ViewContext.RouteData.Values["Controller"]?.ToString() == "Importers" ? "active" : "")">
+                                    <i class="bi bi-building me-2 text-muted"></i> Importadores
+                                </a>
+                            </li>
+                            <li>
+                                <a asp-controller="Suppliers" asp-action="Index" class="dropdown-item @(ViewContext.RouteData.Values["Controller"]?.ToString() == "Suppliers" ? "active" : "")">
+                                    <i class="bi bi-truck me-2 text-muted"></i> Proveedores
+                                </a>
+                            </li>
+                        </ul>
+                    </li>
+
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            Operaciones
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end shadow-sm border-0">
+                            <li>
+                                <a asp-controller="Products" asp-action="Index" class="dropdown-item @(ViewContext.RouteData.Values["Controller"]?.ToString() == "Products" ? "active" : "")">
+                                    <i class="bi bi-boxes me-2 text-muted"></i> Productos
+                                </a>
+                            </li>
+                            <li>
+                                <a asp-controller="ImportOrders" asp-action="Index" class="dropdown-item @(ViewContext.RouteData.Values["Controller"]?.ToString() == "ImportOrders" ? "active" : "")">
+                                    <i class="bi bi-file-earmark-spreadsheet me-2 text-muted"></i> Órdenes de importación
+                                </a>
+                            </li>
+                            <li>
+                                <a asp-controller="ImportExpenses" asp-action="Index" class="dropdown-item @(ViewContext.RouteData.Values["Controller"]?.ToString() == "ImportExpenses" ? "active" : "")">
+                                    <i class="bi bi-receipt me-2 text-muted"></i> Gastos de importación
+                                </a>
+                            </li>
+                            <li>
+                                <a asp-controller="LandedCost" asp-action="Index" class="dropdown-item @(ViewContext.RouteData.Values["Controller"]?.ToString() == "LandedCost" ? "active" : "")">
+                                    <i class="bi bi-calculator me-2 text-muted"></i> Cálculo de landed cost
+                                </a>
+                            </li>
+                        </ul>
+                    </li>
+
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <header class="p-3 mb-3 border-bottom bg-white shadow-sm flex-shrink-0">
+        <div class="container-fluid px-4 d-flex align-items-center justify-content-start">
+            <h5 class="m-0 text-muted">@ViewData["Title"]</h5>
+        </div>
+    </header>
+
+    <main class="flex-grow-1 overflow-auto">
+        <div class="container-fluid px-4 py-2">
+
+            @if (TempData["SuccessMessage"] != null)
+            {
+                <div class="alert alert-success alert-dismissible fade show shadow-sm" role="alert">
+                    <i class="bi bi-check-circle-fill me-2"></i>
+                    @TempData["SuccessMessage"]
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            }
+
+            @if (TempData["ErrorMessage"] != null)
+            {
+                <div class="alert alert-danger alert-dismissible fade show shadow-sm" role="alert">
+                    <i class="bi bi-exclamation-triangle-fill me-2"></i>
+                    @TempData["ErrorMessage"]
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            }
+
+            @RenderBody()
+            
+        </div>
+    </main>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>
