@@ -1,0 +1,53 @@
+@model CreateCountryViewModel
+
+@{
+    ViewData["Title"] = "Crear País";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6">
+        <div class="card shadow border-0 rounded-3 overflow-hidden">
+            <div class="card-header bg-dark text-white py-3 d-flex align-items-center">
+                <h5 class="mb-0 fw-bold"><i class="bi bi-plus-circle text-success me-2"></i>Registrar Nuevo País</h5>
+            </div>
+            <div class="card-body p-4 bg-white">
+                
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+                <form asp-action="Create" method="post">
+                    
+                    <div class="mb-3">
+                        <label asp-for="Name" class="form-label fw-semibold"></label>
+                        <input asp-for="Name" class="form-control" placeholder="Ej. República Dominicana" autocomplete="off" />
+                        <span asp-validation-for="Name" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-4">
+                        <label asp-for="IsoCode" class="form-label fw-semibold"></label>
+                        <input asp-for="IsoCode" class="form-control text-uppercase" placeholder="Ej. DO" autocomplete="off" maxlength="3" />
+                        <div class="form-text">Debe contener entre 2 y 3 letras (Ej. DO, USA).</div>
+                        <span asp-validation-for="IsoCode" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-4 form-check form-switch">
+                        <input asp-for="IsActive" class="form-check-input" type="checkbox" role="switch" id="activeSwitch" />
+                        <label asp-for="IsActive" class="form-check-label fw-semibold" for="activeSwitch">Estado Activo</label>
+                    </div>
+
+                    <div class="d-flex justify-content-between mt-4">
+                        <a asp-action="Index" class="btn btn-light border">
+                            <i class="bi bi-arrow-left me-1"></i> Cancelar
+                        </a>
+                        <button type="submit" class="btn btn-primary fw-bold">
+                            <i class="bi bi-save me-1"></i> Guardar
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}
