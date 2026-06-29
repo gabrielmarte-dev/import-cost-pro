@@ -1,0 +1,93 @@
+@model CreateImporterViewModel
+
+@{
+    ViewData["Title"] = "Crear Importador";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-10 col-lg-8">
+        <div class="card shadow border-0 rounded-3 overflow-hidden">
+            <div class="card-header bg-dark text-white py-3 d-flex align-items-center">
+                <h5 class="mb-0 fw-bold"><i class="bi bi-plus-circle text-success me-2"></i>Registrar Nuevo Importador</h5>
+            </div>
+            <div class="card-body p-4 bg-white">
+                
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+                <form asp-action="Create" method="post">
+                    
+                    <div class="row mb-3">
+                        <div class="col-md-8">
+                            <label asp-for="BusinessName" class="form-label fw-semibold"></label>
+                            <input asp-for="BusinessName" class="form-control" placeholder="Ej. Importadora del Caribe SRL" autocomplete="off" maxlength="150" />
+                            <div class="form-text">Máximo 150 caracteres</div>
+                            <span asp-validation-for="BusinessName" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-4">
+                            <label asp-for="TaxIdentification" class="form-label fw-semibold"></label>
+                            <input asp-for="TaxIdentification" class="form-control text-uppercase" placeholder="Ej. RNC-00112345678" autocomplete="off" maxlength="20" />
+                            <div class="form-text">Máximo 20 caracteres</div>
+                            <span asp-validation-for="TaxIdentification" class="text-danger small"></span>
+                        </div>
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label asp-for="Phone" class="form-label fw-semibold"></label>
+                            <input asp-for="Phone" class="form-control" placeholder="Ej. +1 809 123 4567" autocomplete="off" maxlength="20" />
+                            <div class="form-text">Máximo 20 caracteres</div>
+                            <span asp-validation-for="Phone" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="Email" class="form-label fw-semibold"></label>
+                            <input asp-for="Email" type="email" class="form-control" placeholder="Ej. info@importadora-del-caribe.com" autocomplete="off" maxlength="100" />
+                            <div class="form-text">Máximo 100 caracteres</div>
+                            <span asp-validation-for="Email" class="text-danger small"></span>
+                        </div>
+                    </div>
+
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <label asp-for="CountryId" class="form-label fw-semibold"></label>
+                            <select asp-for="CountryId"
+                                    asp-items="Model.AvailableCountries.Select(c => new SelectListItem
+                                    {
+                                        Value = c.Id.ToString(),
+                                        Text = c.Name
+                                    })"
+                                    class="form-select">
+
+                                <option value="">-- Seleccione un País --</option>
+                            </select>
+                            <span asp-validation-for="CountryId" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="Address" class="form-label fw-semibold"></label>
+                            <input asp-for="Address" class="form-control" placeholder="Ej. Calle Principal #123" autocomplete="off" maxlength="250" />
+                            <div class="form-text">Máximo 250 caracteres</div>
+                            <span asp-validation-for="Address" class="text-danger small"></span>
+                        </div>
+                    </div>
+
+                    <div class="mb-4 form-check form-switch">
+                        <input asp-for="IsActive" class="form-check-input" type="checkbox" role="switch" id="activeSwitch" />
+                        <label asp-for="IsActive" class="form-check-label fw-semibold" for="activeSwitch">Estado Activo</label>
+                    </div>
+
+                    <div class="d-flex justify-content-between mt-4 border-top pt-3">
+                        <a asp-action="Index" class="btn btn-light border">
+                            <i class="bi bi-arrow-left me-1"></i> Cancelar
+                        </a>
+                        <button type="submit" class="btn btn-primary fw-bold">
+                            <i class="bi bi-save me-1"></i> Guardar
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}

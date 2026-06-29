@@ -1,0 +1,55 @@
+@model ImporterViewModel
+@{
+    ViewData["Title"] = "Eliminar Importador";
+}
+
+<div class="row justify-content-center mt-5">
+    <div class="col-md-8 col-lg-6">
+        <div class="card shadow border-0 rounded-3 overflow-hidden">
+            <div class="card-header bg-dark text-white py-3 d-flex align-items-center">
+                <h5 class="mb-0 fw-bold"><i class="bi bi-exclamation-triangle-fill text-danger me-2"></i>Eliminar Importador</h5>
+            </div>
+            <div class="card-body p-4 bg-white">
+                <p class="text-muted mb-4">
+                    ¿Está seguro de que desea eliminar este importador? Esta acción no se puede deshacer si tiene órdenes de importación vinculadas.
+                </p>
+
+                <div class="card bg-light border-0 mb-4 text-start">
+                    <div class="card-body">
+                        <div class="row mb-2">
+                            <div class="col-sm-4 fw-bold text-muted">@Html.DisplayNameFor(model => model.BusinessName):</div>
+                            <div class="col-sm-8 fw-semibold">@Model.BusinessName</div>
+                        </div>
+                        <div class="row mb-2">
+                            <div class="col-sm-4 fw-bold text-muted">@Html.DisplayNameFor(model => model.TaxIdentification):</div>
+                            <div class="col-sm-8">@Model.TaxIdentification</div>
+                        </div>
+                        <div class="row mb-2">
+                            <div class="col-sm-4 fw-bold text-muted">@Html.DisplayNameFor(model => model.CountryName):</div>
+                            <div class="col-sm-8"><i class="bi bi-globe-americas text-secondary me-1"></i> @Model.CountryName</div>
+                        </div>
+                        <div class="row mb-2">
+                            <div class="col-sm-4 fw-bold text-muted">Contacto:</div>
+                            <div class="col-sm-8 text-muted">
+                                <div><i class="bi bi-telephone me-1"></i> @(Model.Phone ?? "N/A")</div>
+                                <div><i class="bi bi-envelope me-1"></i> @(Model.Email ?? "N/A")</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <form asp-action="Delete" method="post">
+                    <input type="hidden" asp-for="Id" />
+                    <div class="d-flex justify-content-end gap-2">
+                        <a asp-action="Index" class="btn btn-light border">
+                            <i class="bi bi-arrow-left me-1"></i> Cancelar
+                        </a>
+                        <button type="submit" class="btn btn-danger fw-bold px-4">
+                            <i class="bi bi-trash-fill me-1"></i> Eliminar
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
