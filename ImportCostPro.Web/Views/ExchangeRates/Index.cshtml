@@ -1,0 +1,76 @@
+@model IEnumerable<ExchangeRateViewModel>
+
+@{
+    ViewData["Title"] = "Mantenimiento de Tasas de Cambio";
+}
+
+<div class="card shadow-sm border-0">
+    <div class="card-header bg-white d-flex justify-content-between align-items-center py-3">
+        <h5 class="mb-0 text-dark fw-bold"><i class="bi bi-graph-up-arrow me-2"></i>Lista de Tasas de Cambio</h5>
+        <a asp-action="Create" class="btn btn-primary btn-sm fw-bold">
+            <i class="bi bi-plus-lg me-1"></i> Registrar tasa de cambio
+        </a>
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover table-striped mb-0 align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th>@Html.DisplayNameFor(model => model.SourceCurrencyIsoCode)</th>
+                        <th>@Html.DisplayNameFor(model => model.TargetCurrencyIsoCode)</th>
+                        <th>@Html.DisplayNameFor(model => model.EffectiveDate)</th>
+                        <th class="text-end">@Html.DisplayNameFor(model => model.RateValue)</th>
+                        <th class="text-center">@Html.DisplayNameFor(model => model.IsActive)</th>
+                        <th class="text-end pe-4">Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (!Model.Any())
+                    {
+                        <tr>
+                            <td colspan="6" class="text-center py-4 text-muted">No existen tasas de cambio en el historial.
+                            </td>
+                        </tr>
+                    }
+                    else
+                    {
+                        @foreach (var item in Model)
+                        {
+                            <tr>
+                                <td class="fw-bold"><span class="badge bg-secondary">@item.SourceCurrencyIsoCode</span></td>
+                                <td class="fw-bold"><span class="badge bg-secondary">@item.TargetCurrencyIsoCode</span></td>
+                                <td>@item.EffectiveDate</td>
+                                <td class="text-end fw-semibold text-primary"><i class="bi bi-currency-dollar"></i> @item.RateValue.ToString("F2")</td>
+                                <td class="text-center">
+                                    <span class="badge @(@item.IsActive ? "bg-success" : "bg-danger")">
+                                        @(@item.IsActive ? "Activa" : "Inactiva")
+                                    </span>
+                                </td>
+                                <td class="text-end pe-4">
+                                    <div class="d-flex justify-content-end gap-2">
+                                        <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-outline-primary"
+                                           title="Editar">
+                                            <i class="bi bi-pencil-fill"></i>
+                                        </a>
+                                        @if (!item.IsUsedInCalculation)
+                                        {
+                                            <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-sm btn-outline-danger" title="Eliminar">
+                                                <i class="bi bi-trash-fill"></i>
+                                            </a>
+                                        }
+                                        else
+                                        {
+                                            <button type="button" class="btn btn-sm btn-outline-secondary disabled" title="No se puede eliminar porque ha sido utilizada en un cálculo oficial">
+                                                <i class="bi bi-trash-fill"></i>
+                                            </button>
+                                        }
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

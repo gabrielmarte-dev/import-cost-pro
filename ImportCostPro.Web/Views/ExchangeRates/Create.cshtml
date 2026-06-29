@@ -1,0 +1,80 @@
+@model CreateExchangeRateViewModel
+
+@{
+    ViewData["Title"] = "Registrar tasa de cambio";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-6 col-lg-5">
+        <div class="card shadow border-0 rounded-3 overflow-hidden">
+            <div class="card-header bg-dark text-white py-3 d-flex align-items-center">
+                <h5 class="mb-0 fw-bold"><i class="bi bi-plus-circle text-success me-2"></i>Nueva Tasa de Cambio</h5>
+            </div>
+            <div class="card-body p-4 bg-white">
+                
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+                <form asp-action="Create" method="post">
+                    <div class="mb-3">
+                        <label asp-for="SourceCurrencyId" class="form-label fw-semibold"></label>
+                        <select asp-for="SourceCurrencyId"
+                            asp-items="Model.AvailableSourceCurrencies.Select(c => new SelectListItem
+                            {
+                                Value = c.Id.ToString(),
+                                Text = c.Name
+                            })" class="form-select">
+                            <option value="">-- Seleccione Divisa Origen --</option>
+                        </select>
+                        <span asp-validation-for="SourceCurrencyId" class="text-danger small"></span>
+                    </div>
+
+                     <div class="mb-3">
+                        <label asp-for="TargetCurrencyId" class="form-label fw-semibold"></label>
+                        <select asp-for="TargetCurrencyId"
+                            asp-items="Model.AvailableTargetCurrencies.Select(c => new SelectListItem
+                            {
+                                Value = c.Id.ToString(),
+                                Text = c.Name
+                            })" class="form-select">
+                            <option value="">-- Seleccione Divisa Destino --</option>
+                        </select>
+                        <span asp-validation-for="TargetCurrencyId" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="RateValue" class="form-label fw-semibold"></label>
+                        <input asp-for="RateValue" class="form-control" />
+                        <span asp-validation-for="RateValue" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-4">
+                        <label asp-for="EffectiveDate" class="form-label fw-semibold"></label>
+                        <div class="input-group">
+                            <input asp-for="EffectiveDate" type="date" class="form-control" />
+                        </div>
+                        <span asp-validation-for="EffectiveDate" class="text-danger small"></span>
+                        <div class="form-text">Fecha de vigencia de la tasa.</div>
+                    </div>
+
+                    <div class="mb-4 form-check form-switch">
+                        <input asp-for="IsActive" class="form-check-input" type="checkbox" role="switch" id="activeSwitch" />
+                        <label asp-for="IsActive" class="form-check-label fw-semibold" for="activeSwitch">Estado</label>
+                    </div>
+
+                    <div class="d-flex justify-content-between mt-4">
+                        <a asp-action="Index" class="btn btn-light border">
+                            <i class="bi bi-arrow-left me-1"></i> Cancelar
+                        </a>
+                        <button type="submit" class="btn btn-primary fw-bold">
+                            <i class="bi bi-save me-1"></i> Guardar
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}
