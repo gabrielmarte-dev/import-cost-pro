@@ -1,0 +1,129 @@
+@using ImportCostPro.Application.Common
+@model EditProductViewModel
+
+@{
+    ViewData["Title"] = "Editar Producto";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-10 col-lg-8">
+        <div class="card shadow border-0 rounded-3 overflow-hidden">
+            <div class="card-header bg-dark text-white py-3 d-flex align-items-center">
+                <h5 class="mb-0 fw-bold"><i class="bi bi-pencil-square text-success me-2"></i>Editar Ficha del Artículo</h5>
+            </div>
+            <div class="card-body p-4 bg-white">
+
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+                <form asp-action="Edit" method="post">
+                    <input type="hidden" asp-for="Id"/>
+
+                    <div class="row mb-3">
+                        <div class="col-md-8">
+                            <label asp-for="Name" class="form-label fw-semibold"></label>
+                            <input asp-for="Name" class="form-control" placeholder="Ej: Pantalla LED 24 pulgadas"
+                                   autocomplete="off"/>
+                            <span asp-validation-for="Name" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-4">
+                            <label asp-for="ReferenceCode" class="form-label fw-semibold"></label>
+                            <input asp-for="ReferenceCode" class="form-control text-uppercase"
+                                   placeholder="Ej: SKU-1002" autocomplete="off"/>
+                            <span asp-validation-for="ReferenceCode" class="text-danger small"></span>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="DefaultOriginCountryId" class="form-label fw-semibold"></label>
+                        <select asp-for="DefaultOriginCountryId"
+                                asp-items="Model.AvailableOriginCountries.Select(c => new SelectListItem
+                                {
+                                    Value = c.Id.ToString(),
+                                    Text = c.Name
+                                })" class="form-select">
+                            <option value="">-- País de Origen --</option>
+                        </select>
+                        <span asp-validation-for="DefaultOriginCountryId" class="text-danger small"></span>
+                    </div>
+                    <div class="mb-3">
+                        <label asp-for="TariffCategoryId" class="form-label fw-semibold"></label>
+                        <select asp-for="TariffCategoryId"
+                                asp-items="Model.AvailableTariffCategories.Select(c => new SelectListItem
+                                {
+                                    Value = c.Id.ToString(),
+                                    Text = c.Name
+                                })" class="form-select">
+                            <option value="">-- Partida Arancelaria --</option>
+                        </select>
+                        <span asp-validation-for="TariffCategoryId" class="text-danger small"></span>
+                    </div>
+
+                    <div class="row mb-4">
+                        <div class="col-md-4">
+                            <label asp-for="UnitWeight" class="form-label fw-semibold"></label>
+                            <input asp-for="UnitWeight" type="number" step="0.0001" class="form-control text-end"
+                                   placeholder="0.00"/>
+                            <span asp-validation-for="UnitWeight" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-4">
+                            <label asp-for="Length" class="form-label fw-semibold"></label>
+                            <input asp-for="Length" type="number" step="0.0001" class="form-control text-end"
+                                   placeholder="0.00"/>
+                            <span asp-validation-for="Length" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-4">
+                            <label asp-for="Width" class="form-label fw-semibold"></label>
+                            <input asp-for="Width" type="number" step="0.0001" class="form-control text-end"
+                                   placeholder="0.00"/>
+                            <span asp-validation-for="Width" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-4">
+                            <label asp-for="Height" class="form-label fw-semibold"></label>
+                            <input asp-for="Height" type="number" step="0.0001" class="form-control text-end"
+                                   placeholder="0.00"/>
+                            <span asp-validation-for="Height" class="text-danger small"></span>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="UnitOfMeasure" class="form-label fw-semibold"></label>
+                        <select asp-for="UnitOfMeasure" class="form-select">
+                            <option value="">-- Unidad de Medida --</option>
+                            @foreach (var unit in Model.AvailableUnitsOfMeasure)
+                            {
+                                <option value="@unit">@unit.GetDisplayName()</option>
+                            }
+                        </select>
+                        <span asp-validation-for="UnitOfMeasure" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Description" class="form-label fw-semibold"></label>
+                        <textarea asp-for="Description" class="form-control" rows="4"
+                                  placeholder="Descripción detallada del producto..."></textarea>
+                        <span asp-validation-for="Description" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-4 form-check form-switch">
+                        <input asp-for="IsActive" class="form-check-input" type="checkbox" role="switch"
+                               id="activeSwitch"/>
+                        <label asp-for="IsActive" class="form-check-label fw-semibold" for="activeSwitch">Estado</label>
+                    </div>
+
+                    <div class="d-flex justify-content-between mt-4 border-top pt-3">
+                        <a asp-action="Index" class="btn btn-light border">
+                            <i class="bi bi-arrow-left me-1"></i> Cancelar
+                        </a>
+                        <button type="submit" class="btn btn-primary fw-bold">
+                            <i class="bi bi-save me-1"></i> Guardar
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{ await Html.RenderPartialAsync("_ValidationScriptsPartial"); }
+}
