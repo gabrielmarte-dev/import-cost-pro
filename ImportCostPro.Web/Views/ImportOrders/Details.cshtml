@@ -1,0 +1,281 @@
+@using ImportCostPro.Application.Common
+@using ImportCostPro.Persistence.Enums
+@model ImportOrderDetailViewModel
+@{
+    ViewData["Title"] = "Detalle de Orden " + Model.OrderNumber;
+
+    string badgeClass = Model.Status switch
+    {
+        Status.Open => "bg-success",
+        Status.Calculated => "bg-primary",
+        Status.Closed => "bg-secondary",
+        _ => "bg-danger"
+    };
+}
+<div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+    <div class="d-flex align-items-center">
+        <a asp-action="Index" class="btn btn-outline-secondary me-3"><i class="bi bi-arrow-left"></i></a>
+        <div>
+            <h3 class="fw-bold mb-0"><i
+                    class="bi bi-file-earmark-text-fill me-2 text-primary"></i>Orden: @Model.OrderNumber</h3>
+            <span class="badge @badgeClass fs-6 mt-1">@Model.Status.GetDisplayName()</span>
+        </div>
+    </div>
+    <div class="d-flex gap-2 flex-wrap">
+        @if (Model.Status == Status.Open)
+        {
+            <a asp-controller="LandedCost" asp-action="Calculate" asp-route-orderId="@Model.Id" class="btn btn-success">
+                <i class="bi bi-calculator-fill me-1"></i>Calcular Landed Cost
+            </a>
+        }
+        @if (Model.Status == Status.Calculated)
+        {
+            <a asp-action="ConfirmarCierre" asp-route-id="@Model.Id" class="btn btn-warning text-dark"><i
+                    class="bi bi-lock-fill me-1"></i>Cerrar Orden</a>
+        }
+    </div>
+</div>
+
+<!-- Datos Generales -->
+<div class="card mb-4">
+    <div class="card-header bg-dark text-white py-2"><h6 class="mb-0 fw-bold"><i
+                class="bi bi-info-circle-fill me-2"></i>Datos Generales</h6></div>
+    <div class="card-body">
+        <div class="row g-3">
+            <div class="col-md-3"><span class="text-muted small">Importador</span>
+                <div class="fw-semibold">@Model.ImporterName</div>
+            </div>
+            <div class="col-md-3"><span class="text-muted small">Proveedor</span>
+                <div class="fw-semibold">@Model.SupplierName</div>
+            </div>
+            <div class="col-md-2"><span class="text-muted small">País de origen</span>
+                <div class="fw-semibold">@Model.OriginCountryName</div>
+            </div>
+            <div class="col-md-2"><span class="text-muted small">Moneda</span>
+                <div class="fw-semibold">@Model.CurrencyCode</div>
+            </div>
+            <div class="col-md-2"><span class="text-muted small">Fecha</span>
+                <div class="fw-semibold">@Model.OrderDate.ToString("dd/MM/yyyy")</div>
+            </div>
+            <div class="col-md-3"><span class="text-muted small">Modalidad de transporte</span>
+                <div class="fw-semibold">@Model.TransportMode.GetDisplayName()</div>
+            </div>
+            <div class="col-md-3"><span class="text-muted small">FOB Total (@Model.CurrencyCode)</span>
+                <div class="fw-semibold fs-5 text-primary">@Model.CurrencyCode @Model.TotalFOB.ToString("N2")</div>
+            </div>
+            <div class="col-md-2"><span class="text-muted small">Cantidad total</span>
+                <div class="fw-semibold">@Model.TotalQuantity.ToString("N2")</div>
+            </div>
+            <div class="col-md-2"><span class="text-muted small">Peso total</span>
+                <div class="fw-semibold">@Model.TotalWeight.ToString("N2") kg</div>
+            </div>
+            <div class="col-md-2"><span class="text-muted small">Volumen total</span>
+                <div class="fw-semibold">@Model.TotalVolume.ToString("N2") cm³</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Productos de la Orden -->
+<div class="card mb-4">
+    <div class="card-header bg-dark text-white py-2 d-flex justify-content-between align-items-center">
+        <h6 class="mb-0 fw-bold"><i class="bi bi-box2-fill me-2"></i>Productos de la Orden</h6>
+        @if (Model.Status == Status.Open)
+        {
+            <a asp-controller="OrderProducts" asp-action="Create" asp-route-orderId="@Model.Id"
+               class="btn btn-sm btn-light">
+                <i class="bi bi-plus-lg me-1"></i>Agregar Producto
+            </a>
+        }
+    </div>
+    <div class="card-body p-0">
+        @if (!Model.OrderProducts.Any())
+        {
+            <div class="p-3 text-muted"><i class="bi bi-info-circle me-1"></i>No hay productos agregados a esta orden.
+            </div>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead>
+                    <tr>
+                        <th>Producto</th>
+                        <th class="text-end">Cantidad</th>
+                        <th class="text-end">Precio FOB Unit.</th>
+                        <th class="text-end">FOB Total</th>
+                        <th class="text-end">Peso Total (kg)</th>
+                        <th class="text-end">Volumen Total (cm³)</th>
+                        <th class="text-end">Margen %</th>
+                        @if (Model.Status == Status.Open)
+                        {
+                            <th class="text-center">Acciones</th>
+                        }
+                    </tr>
+                    </thead>
+                    <tbody>
+                    @foreach (var op in Model.OrderProducts)
+                    {
+                        <tr>
+                            <td class="fw-semibold">@op.ProductName</td>
+                            <td class="text-end">@op.Quantity.ToString("N2")</td>
+                            <td class="text-end">@Model.CurrencyCode @op.UnitPriceFOB.ToString("N2")</td>
+                            <td class="text-end fw-semibold">@Model.CurrencyCode @op.TotalFob.ToString("N2")</td>
+                            <td class="text-end">@op.TotalWeight.ToString("N2")</td>
+                            <td class="text-end">@(op.TotalVolume.HasValue ? op.TotalVolume.Value.ToString("N2") : "No disponible")</td>
+                            <td class="text-end">@op.DesiredProfitMargin.ToString("N2")%</td>
+                            @if (Model.Status == Status.Open)
+                            {
+                                <td class="text-center">
+                                    <a asp-controller="OrderProducts" asp-action="Edit" asp-route-id="@op.Id"
+                                       class="btn btn-sm btn-outline-primary me-1"><i class="bi bi-pencil-fill"></i></a>
+                                    <a asp-controller="OrderProducts" asp-action="Delete" asp-route-id="@op.Id"
+                                       class="btn btn-sm btn-outline-danger"><i class="bi bi-trash-fill"></i></a>
+                                </td>
+                            }
+                        </tr>
+                    }
+                    </tbody>
+                    <tfoot class="table-light">
+                    <tr>
+                        <td colspan="3" class="fw-bold text-end">TOTAL FOB:</td>
+                        <td class="fw-bold text-end text-primary">@Model.CurrencyCode @Model.TotalFOB.ToString("N2")</td>
+                        <td class="fw-bold text-end">@Model.TotalWeight.ToString("N2") kg</td>
+                        <td class="fw-bold text-end">@Model.TotalVolume.ToString("N2") cm³</td>
+                        <td colspan="@(Model.Status == Status.Open ? 2 : 1)"></td>
+                    </tr>
+                    </tfoot>
+                </table>
+            </div>
+        }
+    </div>
+</div>
+
+<!-- Gastos de Importación -->
+<div class="card mb-4">
+    <div class="card-header bg-dark text-white py-2 d-flex justify-content-between align-items-center">
+        <h6 class="mb-0 fw-bold"><i class="bi bi-receipt-cutoff me-2"></i>Gastos de Importación</h6>
+        @if (Model.Status == Status.Open)
+        {
+            <a asp-controller="ImportExpenses" asp-action="Create" asp-route-orderId="@Model.Id"
+               class="btn btn-sm btn-light">
+                <i class="bi bi-plus-lg me-1"></i>Registrar Gasto
+            </a>
+        }
+    </div>
+    <div class="card-body p-0">
+        @if (!Model.ImportExpenses.Any())
+        {
+            <div class="p-3 text-muted"><i class="bi bi-info-circle me-1"></i>No hay gastos registrados para esta orden.</div>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead>
+                        <tr>
+                            <th>Tipo de Gasto</th>
+                            <th class="text-end">Monto</th>
+                            <th>Moneda</th>
+                            <th>Distribución</th>
+                            <th>Fecha</th>
+                            @if (Model.Status == Status.Open)
+                            {
+                                <th class="text-center">Acciones</th>
+                            }
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var g in Model.ImportExpenses)
+                        {
+                            <tr>
+                                <td class="fw-semibold">
+                                    @if (g.ExpenseType == ExpenseType.Freight || g.ExpenseType == ExpenseType.Insurance)
+                                    {
+                                        <span class="badge bg-warning text-dark me-1"><i class="bi bi-star-fill"></i></span>
+                                    }
+                                    @g.ExpenseType.GetDisplayName()
+                                </td>
+                                <td class="text-end">@g.Amount.ToString("N2")</td>
+                                <td><span class="badge bg-secondary">@g.CurrencyCode</span></td>
+                                <td>@g.DistributionMethod.GetDisplayName()</td>
+                                <td>@g.ExpenseDate.ToString("dd/MM/yyyy")</td>
+
+                                @if (Model.Status == Status.Open)
+                                {
+                                    <td class="text-center">
+                                        <a asp-controller="ImportExpenses" asp-action="Edit" asp-route-id="@g.Id" class="btn btn-sm btn-outline-primary me-1"><i class="bi bi-pencil-fill"></i></a>
+                                        <a asp-controller="ImportExpenses" asp-action="Delete" asp-route-id="@g.Id" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash-fill"></i></a>
+                                    </td>
+                                }
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+</div>
+
+
+@if (Model.CalculationResult != null)
+{
+    <div class="card mb-4 border-primary">
+        <div class="card-header bg-primary text-white py-2">
+            <h6 class="mb-0 fw-bold"><i class="bi bi-calculator-fill me-2"></i>Resultado Oficial de Landed Cost - Calculado el @Model.CalculationResult.CalculationDate.ToString("dd/MM/yyyy")</h6>
+        </div>
+        <div class="card-body">
+            <div class="row g-3 mb-4">
+                <div class="col-md-2 text-center"><div class="fw-bold text-muted small">FOB Total (local)</div><div class="fw-bold fs-5">@Model.CalculationResult.LocalCurrencyCode @Model.CalculationResult.TotalFOBLocal.ToString("N2")</div></div>
+                <div class="col-md-2 text-center"><div class="fw-bold text-muted small">CIF Total</div><div class="fw-bold fs-5">@Model.CalculationResult.LocalCurrencyCode @Model.CalculationResult.TotalCIF.ToString("N2")</div></div>
+                <div class="col-md-2 text-center"><div class="fw-bold text-muted small">Total Arancel</div><div class="fw-bold fs-5">@Model.CalculationResult.LocalCurrencyCode @Model.CalculationResult.TotalTariff.ToString("N2")</div></div>
+                <div class="col-md-2 text-center"><div class="fw-bold text-muted small">Total ITBIS</div><div class="fw-bold fs-5">@Model.CalculationResult.LocalCurrencyCode @Model.CalculationResult.TotalITBIS.ToString("N2")</div></div>
+                <div class="col-md-4 text-center bg-light rounded p-2"><div class="fw-bold text-muted small">COSTO TOTAL IMPORTACIÓN</div><div class="fw-bold fs-4 text-primary">@Model.CalculationResult.LocalCurrencyCode @Model.CalculationResult.TotalImportCost.ToString("N2")</div></div>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-sm table-bordered mb-0">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>Producto</th>
+                            <th class="text-end">Cant.</th>
+                            <th class="text-end">FOB Local</th>
+                            <th class="text-end">CIF</th>
+                            <th class="text-end">Arancel</th>
+                            <th class="text-end">ITBIS</th>
+                            <th class="text-end">Costo Total</th>
+                            <th class="text-end">Costo Unit.</th>
+                            <th class="text-end">Precio Sugerido</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+
+                        @foreach (var d in Model.CalculationResult.Details)
+                        {
+                            <tr>
+                                <td class="fw-semibold">@d.ProductName</td>
+                                <td class="text-end">@d.Quantity.ToString("N2")</td>
+                                <td class="text-end">@d.FOBLocal.ToString("N2")</td>
+                                <td class="text-end">@d.CIF.ToString("N2")</td>
+                                <td class="text-end">@d.Tariff.ToString("N2")</td>
+                                <td class="text-end">@d.ITBIS.ToString("N2")</td>
+                                <td class="text-end fw-semibold">@d.TotalImportCost.ToString("N2")</td>
+                                <td class="text-end fw-semibold">@d.UnitImportCost.ToString("N2")</td>
+                                <td class="text-end fw-bold text-success">@d.SuggestedSalePrice.ToString("N2")</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+}
+
+
+@if (Model.Status == Status.Calculated)
+{
+    <div class="d-flex gap-3 mt-2 mb-4">
+        <a asp-action="ConfirmarCierre" asp-route-id="@Model.Id" class="btn btn-warning text-dark btn-lg">
+            <i class="bi bi-lock-fill me-2"></i>Cerrar Orden Definitivamente
+        </a>
+    </div>
+}
