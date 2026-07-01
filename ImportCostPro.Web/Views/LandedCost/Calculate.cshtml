@@ -1,0 +1,43 @@
+@model CalculateLandedCostViewModel
+
+@{
+    ViewData["Title"] = "Cálculo de landed cost";
+}
+<div class="row justify-content-center mt-5">
+    <div class="col-md-8 col-lg-6">
+        <div class="card shadow border-0 rounded-3 overflow-hidden">
+            <div class="card-header bg-dark text-white py-3 d-flex align-items-center">
+                <h5 class="mb-0 fw-bold"><i class="bi bi-calculator text-success me-2"></i>Cálculo de Landed Cost</h5>
+            </div>
+            <div class="card-body p-4 bg-white">
+                <p class="text-muted mb-4">
+                    ¿Está seguro de que desea proceder con el cálculo oficial de landed cost para la orden de importación <strong class="text-dark">@Model.OrderNumber</strong>?
+                </p>
+
+                <div class="card bg-light border-0 mb-4 text-start">
+                    <div class="card-body">
+                        <div class="row mb-2">
+                            <div class="col-sm-5 fw-bold text-muted">Número de Orden:</div>
+                            <div class="col-sm-7 fw-semibold">@Model.OrderNumber</div>
+                        </div>
+                        <div class="row mb-2">
+                            <div class="col-sm-5 fw-bold text-muted">Total FOB Estimado:</div>
+                            <div class="col-sm-7">@Model.TotalFOB.ToString("N2")</div>
+                        </div>
+                    </div>
+                </div>
+
+                <form asp-action="CalculateConfirmed" asp-route-orderId="@Model.ImportOrderId" method="post">
+                    <div class="d-flex justify-content-end gap-2">
+                        <a asp-controller="ImportOrders" asp-action="Details" asp-route-id="@Model.ImportOrderId" class="btn btn-light border">
+                            <i class="bi bi-arrow-left me-1"></i> Cancelar
+                        </a>
+                        <button type="submit" class="btn btn-success fw-bold px-4">
+                            <i class="bi bi-calculator-fill me-1"></i> Calcular Orden
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

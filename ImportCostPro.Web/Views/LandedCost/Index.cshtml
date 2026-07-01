@@ -1,0 +1,62 @@
+@model IEnumerable<ImportCostPro.Application.ViewModels.LandedCost.CalculateLandedCostOrderViewModel>
+
+@{
+    ViewData["Title"] = "Cálculo de Landed Cost";
+}
+
+<div class="row justify-content-center mt-5">
+    <div class="col-md-8 col-lg-6">
+        <div class="card shadow border-0 rounded-3 overflow-hidden">
+            <div class="card-header bg-dark text-white py-3 d-flex align-items-center">
+                <h5 class="mb-0 fw-bold"><i class="bi bi-calculator-fill text-success me-2"></i>Cálculo de Landed Cost</h5>
+            </div>
+            <div class="card-body p-4 bg-white">
+                <p class="text-muted mb-4">
+                    Seleccione una orden de importación en estado <strong>Abierta</strong> para calcular y guardar su costo final importado (Landed Cost).
+                </p>
+
+                @if (!Model.Any())
+                {
+                    <div class="alert alert-warning d-flex align-items-center border-0 shadow-sm rounded-3 py-3" role="alert">
+                        <i class="bi bi-exclamation-triangle-fill fs-4 me-3 text-warning"></i>
+                        <div>
+                            <strong>No hay órdenes disponibles:</strong> No existen órdenes de importación abiertas en el sistema listas para calcular.
+                        </div>
+                    </div>
+                    
+                    <div class="d-flex justify-content-end mt-4">
+                        <a asp-controller="ImportOrders" asp-action="Index" class="btn btn-light border">
+                            <i class="bi bi-arrow-left me-1"></i> Cancelar
+                        </a>
+                    </div>
+                }
+                else
+                {
+                    <form asp-action="Calculate" method="get">
+                        <div class="mb-4">
+                            <label for="orderSelect" class="form-label fw-bold text-secondary">Orden de Importación</label>
+                            <select id="orderSelect" name="orderId" class="form-select form-select-lg border-2 shadow-sm focus-ring" required>
+                                @foreach (var order in Model)
+                                {
+                                    <option value="@order.Id">@order.OrderNumber</option>
+                                }
+                            </select>
+                            <div class="form-text mt-2 text-muted">
+                                Se preselecciona automáticamente la orden abierta registrada más recientemente.
+                            </div>
+                        </div>
+
+                        <div class="d-flex justify-content-between mt-4 border-top pt-3">
+                            <a asp-controller="ImportOrders" asp-action="Index" class="btn btn-light border">
+                                <i class="bi bi-arrow-left me-1"></i> Cancelar
+                            </a>
+                            <button type="submit" class="btn btn-success fw-bold px-4 hover-shadow">
+                                <i class="bi bi-calculator-fill me-2"></i>Calcular landed cost
+                            </button>
+                        </div>
+                    </form>
+                }
+            </div>
+        </div>
+    </div>
+</div>
