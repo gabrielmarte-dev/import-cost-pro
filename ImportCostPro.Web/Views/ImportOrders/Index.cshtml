@@ -1,0 +1,127 @@
+@using ImportCostPro.Application.Common
+@using ImportCostPro.Persistence.Enums
+@model IEnumerable<ImportOrderViewModel>
+
+@{
+    ViewData["Title"] = "Mantenimiento de Órdenes de Importación";
+}
+
+<div class="card shadow-sm border-0">
+    <div class="card-header bg-white d-flex justify-content-between align-items-center py-3">
+        <h5 class="mb-0 text-dark fw-bold"><i class="bi bi-file-earmark-spreadsheet me-2"></i>Lista de Órdenes de Importación</h5>
+        <a asp-action="Create" class="btn btn-primary btn-sm fw-bold">
+            <i class="bi bi-plus-lg me-1"></i> Crear orden de importación
+        </a>
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover table-striped mb-0 align-middle">
+                <thead class="table-light">
+                <tr>
+                    <th>@Html.DisplayNameFor(model => model.OrderNumber)</th>
+                    <th>@Html.DisplayNameFor(model => model.ImporterName)</th>
+                    <th>@Html.DisplayNameFor(model => model.SupplierName)</th>
+                    <th>@Html.DisplayNameFor(model => model.OriginCountryName)</th>
+                    <th>@Html.DisplayNameFor(model => model.CurrencyCode)</th>
+                    <th>@Html.DisplayNameFor(model => model.OrderDate)</th>
+                    <th>@Html.DisplayNameFor(model => model.TransportMode)</th>
+                    <th class="text-end">@Html.DisplayNameFor(model => model.TotalFOB)</th>
+                    <th class="text-end">@Html.DisplayNameFor(model => model.EstimatedTotal)</th>
+                    <th class="text-center">@Html.DisplayNameFor(model => model.Status)</th>
+                    <th class="text-center pe-4">Acciones</th>
+                </tr>
+                </thead>
+                <tbody>
+                @if (!Model.Any())
+                {
+                    <tr>
+                        <td colspan="11" class="text-center py-4 text-muted">No hay órdenes registradas.</td>
+                    </tr>
+                }
+                else
+                {
+                    @foreach (ImportOrderViewModel item in Model)
+                    {
+                        <tr>
+                            <td class="fw-bold text-primary">@item.OrderNumber</td>
+                            <td><i class="bi bi-building text-secondary me-1"></i>@item.ImporterName</td>
+                            <td><i class="bi bi-truck text-secondary me-1"></i>@item.SupplierName</td>
+                            <td><i class="bi bi-globe text-secondary me-1"></i>@item.OriginCountryName</td>
+                            <td><span class="badge bg-secondary">@item.CurrencyCode</span></td>
+                            <td>@item.OrderDate.ToString("dd/MM/yyyy")</td>
+                            <td>@item.TransportMode.GetDisplayName()</td>
+                            <td class="text-end">@item.CurrencyCode @item.TotalFOB.ToString("N2")</td>
+                            <td class="text-end">
+                                @if (item.HasCalculationResult)
+                                {
+                                    <span>@item.EstimatedTotalCurrencyCode @item.EstimatedTotal.ToString("N2")</span>
+                                }
+                                else
+                                {
+                                    <span>-</span>
+                                }
+                            </td>
+                            <td class="text-center">
+                                @{
+                                    var badgeClass = item.Status switch
+                                    {
+                                        Status.Open => "bg-success",
+                                        Status.Cancelled => "bg-primary",
+                                        Status.Closed => "bg-secondary",
+                                        _ => "bg-danger"
+                                    };
+                                }
+                                <span class="badge @badgeClass">@item.Status.GetDisplayName()</span>
+                            </td>
+                            <td class="text-center pe-4">
+                                <div class="d-flex justify-content-center gap-2">
+                                    <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-sm btn-outline-info"
+                                       title="Ver Detalles">
+                                        <i class="bi bi-eye-fill"></i>
+                                    </a>
+                                    @if (item.Status == Status.Open || item.Status == Status.Calculated)
+                                    {
+                                        <a asp-action="Edit" asp-route-id="@item.Id"
+                                           class="btn btn-sm btn-outline-primary"
+                                           title="Editar">
+                                            <i class="bi bi-pencil-fill"></i>
+                                        </a>
+                                    }
+                                    @if (!item.HasCalculationResult)
+                                    {
+                                        <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-sm btn-outline-danger" title="Eliminar">
+                                            <i class="bi bi-trash-fill"></i>
+                                        </a>
+                                    }
+                                    @if (item.Status == Status.Open)
+                                    {
+                                        <a asp-controller="LandedCost" asp-action="Calculate" asp-route-orderId="@item.Id"
+                                           class="btn btn-sm btn-outline-success"
+                                           title="Calcular">
+                                            <i class="bi bi-calculator-fill"></i>
+                                        </a>
+                                    }
+                                    @if (item.Status == Status.Calculated)
+                                    {
+                                        <a asp-action="ConfirmarCierre" asp-route-id="@item.Id"
+                                           class="btn btn-sm btn-outline-warning"
+                                           title="Cerrar">
+                                            <i class="bi bi-lock-fill"></i>
+                                        </a>
+                                    }
+                                    @if (item.Status == Status.Open)
+                                    {
+                                        <a asp-action="Cancel" asp-route-id="@item.Id" class="btn btn-sm btn-outline-warning" title="Cancelar">
+                                            <i class="bi bi-x-circle-fill"></i>
+                                        </a>
+                                    }
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
