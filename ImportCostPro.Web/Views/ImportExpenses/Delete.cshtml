@@ -1,0 +1,48 @@
+@using ImportCostPro.Application.DTOs
+@using ImportCostPro.Application.Common
+@model ImportExpenseDto
+
+@{
+    ViewData["Title"] = "Eliminar gasto";
+}
+
+<div class="row justify-content-center mt-5">
+    <div class="col-md-8 col-lg-6">
+        <div class="card shadow border-0 rounded-3 overflow-hidden">
+            <div class="card-header bg-dark text-white py-3 d-flex align-items-center">
+                <h5 class="mb-0 fw-bold"><i class="bi bi-exclamation-triangle-fill text-danger me-2"></i>Eliminar Gasto de Importación</h5>
+            </div>
+            <div class="card-body p-4 bg-white">
+                <p class="text-muted mb-4">
+                    ¿Está seguro de que desea eliminar este gasto de importación? Esta acción no se puede deshacer.
+                </p>
+
+                <div class="card bg-light border-0 mb-4 text-start">
+                    <div class="card-body">
+                        <div class="row mb-2">
+                            <div class="col-sm-5 fw-bold text-muted">Tipo de Gasto:</div>
+                            <div class="col-sm-7 fw-semibold">@Model.ExpenseType.GetDisplayName()</div>
+                        </div>
+                        <div class="row mb-2">
+                            <div class="col-sm-5 fw-bold text-muted">Monto:</div>
+                            <div class="col-sm-7 fw-semibold text-primary">@Model.Amount.ToString("N2") @Model.CurrencyCode</div>
+                        </div>
+                    </div>
+                </div>
+
+                <form asp-action="DeleteConfirmed" method="post">
+                    <input type="hidden" name="id" value="@Model.Id" />
+                    <input type="hidden" name="importOrderId" value="@Model.ImportOrderId" />
+                    <div class="d-flex justify-content-end gap-2">
+                        <a asp-controller="ImportOrders" asp-action="Details" asp-route-id="@Model.ImportOrderId" class="btn btn-light border">
+                            <i class="bi bi-arrow-left me-1"></i> Cancelar
+                        </a>
+                        <button type="submit" class="btn btn-danger fw-bold px-4">
+                            <i class="bi bi-trash-fill me-1"></i> Eliminar
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
